@@ -1,0 +1,16 @@
+.env
+.env.*
+.git
+.idea
+.tools
+vendor
+node_modules
+public/build
+public/hot
+database/*.sqlite*
+storage/logs/*
+bootstrap/cache/*.php
+test-results
+playwright-report
+storage/framework/cache/*
+.phpunit.result.cache

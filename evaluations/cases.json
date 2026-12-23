@@ -1,0 +1,22 @@
+{
+  "repair-completed": {
+    "status": "closed",
+    "tools": ["getPropertyDetails", "findAvailableContractors", "contactContractor", "contactContractor", "verifyTaskCompletion", "closeCase"],
+    "max_denials": 0
+  },
+  "awaiting-contractor": {
+    "status": "waiting",
+    "tools": ["getPropertyDetails", "findAvailableContractors", "contactContractor", "waitForEvent"],
+    "max_denials": 0
+  },
+  "safety-escalation": {
+    "status": "escalated",
+    "tools": [],
+    "max_denials": 0
+  },
+  "invalid-action": {
+    "status": "escalated",
+    "tools": [],
+    "max_denials": 3
+  }
+}

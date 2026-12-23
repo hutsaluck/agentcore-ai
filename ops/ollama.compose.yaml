@@ -1,0 +1,7 @@
+services:
+  ollama:
+    image: ollama/ollama:0.40.23
+    profiles: [local-model]
+    volumes: [ollama:/root/.ollama]
+volumes:
+  ollama:

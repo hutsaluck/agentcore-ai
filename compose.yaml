@@ -1,0 +1,90 @@
+name: agentcore
+
+x-app: &app
+  image: agentcore-local:dev
+  build: .
+  env_file: .env
+  init: true
+  restart: unless-stopped
+  depends_on:
+    migrate:
+      condition: service_completed_successfully
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${DB_DATABASE:-agentcore}
+      POSTGRES_USER: ${DB_USERNAME:-agentcore}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes: [postgres:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes: [redis:/data]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    image: agentcore-local:dev
+    build: .
+    env_file: .env
+    command: ["sh", "-ec", "php artisan migrate --force && if [ -n \"$$DEMO_PASSWORD\" ]; then php artisan db:seed --force; fi"]
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+  app:
+    <<: *app
+  worker:
+    <<: *app
+    command: ["supervisord", "-n", "-c", "/etc/agentcore-worker.conf"]
+  reverb:
+    <<: *app
+    command: ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+  web:
+    build:
+      context: .
+      target: web
+    ports: ["127.0.0.1:${PORT:-8080}:8080"]
+    depends_on: [app, reverb]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/ready"]
+      interval: 10s
+      timeout: 3s
+      retries: 6
+  otel:
+    image: otel/opentelemetry-collector:0.136.0
+    profiles: [observability]
+    volumes: [./ops/otel-collector.yaml:/etc/otelcol/config.yaml:ro]
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    profiles: [observability]
+    volumes:
+      - ./ops/prometheus.yaml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/alerts.yaml:/etc/prometheus/alerts.yaml:ro
+      - prometheus:/prometheus
+    depends_on: [web]
+  grafana:
+    image: grafana/grafana:12.1.0
+    profiles: [observability]
+    ports: ["127.0.0.1:3001:3000"]
+    volumes: [grafana:/var/lib/grafana, ./ops/grafana.yaml:/etc/grafana/provisioning/datasources/prometheus.yml:ro]
+    depends_on: [prometheus]
+
+volumes:
+  postgres:
+  redis:
+  prometheus:
+  grafana:

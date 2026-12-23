@@ -1,0 +1,13 @@
+groups:
+  - name: agentcore
+    rules:
+      - alert: AgentCoreMetricsUnavailable
+        expr: up{job="agentcore"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations: { summary: AgentCore internal metrics are unavailable }
+      - alert: AgentCoreOutboxBacklog
+        expr: agentcore_outbox_pending > 100
+        for: 5m
+        labels: { severity: warning }
+        annotations: { summary: AgentCore has more than 100 pending work records }
