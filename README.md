@@ -42,6 +42,10 @@ docker compose stop                  # Stop services and keep local case data
 
 ## Walk through a repair
 
+The sandbox demo follows a heating outage from case creation and simulated contractor contact to an operator-approved visit.
+
+[![AgentCore AI demo showing a heating case, the agent contacting a contractor, and the operator approving the visit](docs/screenshots/repair-visit.gif)](docs/screenshots/repair-visit.gif)
+
 1. Open **Cases → Heating outage at The Alden**. In **Execution inspector**, follow the agent until it contacts a contractor and waits for a reply.
 2. In **AI playground**, record **Contractor reply → Declined**. Wait for the agent to choose and contact a replacement.
 3. Record a **Customer detail** event with a future appointment time. Then record **Contractor reply → Accepted** with the same time.
