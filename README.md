@@ -6,6 +6,21 @@ A property-maintenance workspace built around a custom **PHP agent runtime**. St
 
 **Stack** — PHP 8.4+, Laravel 13, PostgreSQL, Redis, Horizon, Reverb, React, TypeScript, and Inertia.
 
+## Screenshots
+
+The operations dashboard in the sandbox. Select either image to open it at full size.
+
+<table>
+  <tr>
+    <th scope="col">Desktop</th>
+    <th scope="col">Mobile</th>
+  </tr>
+  <tr>
+    <td valign="top"><a href="docs/screenshots/dashboard-desktop.png"><img src="docs/screenshots/dashboard-desktop.png" width="575" alt="Desktop dashboard with workspace navigation, case metrics, agent workloads, and recent maintenance cases"></a></td>
+    <td valign="top"><a href="docs/screenshots/dashboard-mobile.png"><img src="docs/screenshots/dashboard-mobile.png" width="185" alt="Mobile dashboard with compact navigation, stacked case metrics, and a case activity chart"></a></td>
+  </tr>
+</table>
+
 ## Run the sandbox
 
 You need Git, Docker with Compose v2, and a host PHP CLI. Docker runs the application and builds the frontend. The host PHP CLI generates the local configuration.
